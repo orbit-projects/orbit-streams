@@ -36,24 +36,26 @@ idempotent.
 
 The implementation is an in-process Python pipeline, not a durable stream engine. It does not claim
 end-to-end Rust acceleration: process startup, gRPC, Protobuf, and copies have costs. The separately
-installable `orbit-streams-rust` package performs the same bounded batch transformation in a
-Core-supervised Rust process for workloads where profiling shows the transformation is a bottleneck.
-Both complete implementations use the same typed capability contract, and application wiring
-chooses one explicitly. Benchmark real payloads and batch sizes before selecting Rust; this package
-makes no blanket performance claim.
+installable `orbit-streams-rust` package performs the same bounded batch transformation in a Rust
+process for workloads where profiling shows the transformation is a bottleneck. Both implementations
+use the same typed capability contract. A compatible host supplies the process invocation boundary;
+this package does not include or declare a concrete process host. Benchmark real payloads and batch
+sizes before selecting Rust; this package makes no blanket performance claim.
 
-Install `orbit-streams[process]` to use the Core process adapter:
+Install `orbit-streams[process]` to use the Protobuf-backed process adapter. Supply an active object
+that implements the public `ProcessInvoker` protocol:
 
 ```python
 from orbit_streams import ProcessStreamProcessor, StreamPipeline
 
-processor = ProcessStreamProcessor(core_managed_process_plugin)
+processor = ProcessStreamProcessor(active_process_invoker)
 pipeline = StreamPipeline([processor])
 ```
 
-Configure Core's `ProcessPlugin` with the Rust executable, capability `orbit.streams`, and that
-variant's configuration. The adapter translates bounded `StreamRecord` batches to
-`orbit.streams.v1.BatchProcessor/Process`. Core owns child lifecycle and the adapter does not.
+The invoker routes `/orbit.streams.v1.BatchProcessor/Process` using the Protobuf messages installed
+by this extra. The host owns executable configuration and lifecycle; the adapter translates bounded
+`StreamRecord` batches and applies a request deadline. `ProcessInvoker` is a host contract and does
+not imply that `orbit-core` currently provides a process host.
 
 ## Documentation
 

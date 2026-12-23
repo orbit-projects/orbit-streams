@@ -23,9 +23,10 @@ later results even when those processors have completed.
 
 The pipeline owns no network client or processor lifecycle. The application must close any
 resources used by a processor. `ProcessStreamProcessor.aclose()` marks that adapter closed and
-rejects later calls; it does not stop the Core process. Core owns local plugin startup, health, and
-shutdown. Coordinate application shutdown so no new batches are submitted, in-flight work is
-drained or cancelled within the service deadline, and owned resources are then closed.
+rejects later calls; it does not stop the process. A compatible host owns process startup, health,
+and shutdown through the `ProcessInvoker` contract. Coordinate application shutdown so no new
+batches are submitted, in-flight work is drained or cancelled within the service deadline, and
+owned resources are then closed.
 
 Pipeline cancellation propagates to active processor calls. `process_many()` cancels and joins
 outstanding tasks after cancellation or failure. Custom processors must not swallow cancellation

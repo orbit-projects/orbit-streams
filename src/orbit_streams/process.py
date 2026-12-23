@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Bridge bounded stream batches to a Core-supervised process plugin."""
+"""Bridge bounded stream batches to a compatible process invoker."""
 
 from __future__ import annotations
 
@@ -21,8 +21,12 @@ from typing import Protocol
 from orbit_streams.streaming import MAX_BATCH_BYTES, StreamBatch, StreamRecord
 
 
-class _ProcessInvoker(Protocol):
-    """Minimal operation exposed by Core's process-plugin host."""
+class ProcessInvoker(Protocol):
+    """Async host operation used to invoke a typed process capability.
+
+    A compatible host routes ``method`` and serializes ``request`` into the supplied mutable
+    ``response`` message. It owns process startup, authentication, health, and shutdown.
+    """
 
     async def invoke(
         self,
@@ -32,18 +36,29 @@ class _ProcessInvoker(Protocol):
         *,
         timeout: float | None = None,
     ) -> object:
-        """Invoke a typed capability call on the active process plugin."""
+        """Invoke a typed capability call and populate its response message.
+
+        Args:
+            method: Fully qualified capability method path.
+            request: Protobuf request message for that method.
+            response: Mutable Protobuf message to populate with the result.
+            timeout: Optional call deadline in seconds.
+
+        Returns:
+            The populated response or a host-specific call result.
+        """
 
 
 class ProcessStreamProcessor:
-    """Use a Rust or other process implementation as a regular async batch processor.
+    """Use a process implementation as a regular async batch processor.
 
-    Core owns child startup, authentication, configuration, health, and shutdown. This adapter
-    translates the provider-neutral Python records to the ``orbit.streams.v1`` Protobuf schema.
+    The caller supplies an active :class:`ProcessInvoker` from a compatible host. This adapter
+    translates provider-neutral Python records to the ``orbit.streams.v1`` Protobuf schema and
+    does not own process startup or shutdown.
     """
 
-    def __init__(self, process: _ProcessInvoker, *, request_timeout: float = 5.0) -> None:
-        """Bind an active Core process and apply a deadline to each batch call."""
+    def __init__(self, process: ProcessInvoker, *, request_timeout: float = 5.0) -> None:
+        """Bind an active process invoker and apply a deadline to each batch call."""
         if isinstance(request_timeout, bool) or not isinstance(request_timeout, (int, float)):
             raise TypeError("request_timeout must be a number.")
         if not 0.05 <= request_timeout <= 60.0:
@@ -110,5 +125,5 @@ class ProcessStreamProcessor:
             raise RuntimeError("Stream process plugin returned an invalid batch.") from None
 
     async def aclose(self) -> None:
-        """Stop new calls without taking ownership of Core's process host lifecycle."""
+        """Stop new calls without taking ownership of the host process lifecycle."""
         self._closed = True
