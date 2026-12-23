@@ -2,13 +2,13 @@
 
 `orbit-streams` is a provider-neutral, in-process batch transformation capability. It defines
 bounded immutable records, a processor protocol, an ordered pipeline, and an optional adapter for
-invoking a Core-supervised process implementation over the typed Protobuf contract. It is not a
-broker consumer, durable stream engine, or stream-processing cluster.
+invoking a process implementation over the typed Protobuf contract through a host-provided
+`ProcessInvoker`. It is not a broker consumer, durable stream engine, or stream-processing cluster.
 
 ```text
 source/broker adapter ──> StreamBatch ──> StreamPipeline ──> application sink
                                    └── optional ProcessStreamProcessor
-                                        └── Core-supervised orbit.streams plugin
+                                        └── host ProcessInvoker ──> orbit.streams plugin
 ```
 
 The application or broker adapter owns reads, offsets, acknowledgements, checkpoints, retries,
@@ -46,8 +46,8 @@ processor tasks are cancelled and joined. Processor code must cooperate with can
 Python cannot forcibly stop arbitrary work.
 
 The pipeline and process adapter own no business processor resources. The application manages
-processor clients and the Core process lifecycle. `ProcessStreamProcessor.aclose()` prevents new
-calls; it does not stop or deactivate Core's process plugin.
+processor clients and the host process lifecycle. `ProcessStreamProcessor.aclose()` prevents new
+calls; it does not stop or deactivate the process implementation.
 
 ## Python and Rust choices
 
@@ -67,5 +67,5 @@ Broker adapters own offsets and acknowledgements and must define how transformat
 relates to committing a source record. A process call failure may leave processor side effects
 ambiguous; a retry can repeat them.
 
-The package is alpha. Python/Rust wire conformance, supported Core versions, local process
+The package is alpha. Python/Rust wire conformance, compatible host implementations, local process
 failure recovery, and representative performance remain release validation concerns.

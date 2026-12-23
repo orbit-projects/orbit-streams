@@ -45,5 +45,7 @@ jobs:
           python -m ruff format --check src tests
       - name: Check types
         run: python -m mypy
+      - name: Audit dependencies
+        run: python -m pip_audit --strict .
       - name: Build wheel and source distribution
         run: python -m build

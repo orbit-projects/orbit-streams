@@ -13,7 +13,7 @@
 # limitations under the License.
 """Provider-neutral, bounded stream-processing contracts for Orbit applications."""
 
-from orbit_streams.process import ProcessStreamProcessor
+from orbit_streams.process import ProcessInvoker, ProcessStreamProcessor
 from orbit_streams.streaming import (
     MAX_BATCH_BYTES,
     MAX_CONCURRENCY,
@@ -32,6 +32,7 @@ __all__ = [
     "MAX_RECORDS_PER_BATCH",
     "BatchProcessor",
     "ProcessorError",
+    "ProcessInvoker",
     "ProcessStreamProcessor",
     "StreamBatch",
     "StreamError",

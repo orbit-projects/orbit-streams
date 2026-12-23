@@ -25,10 +25,10 @@ Rust plugin. Do not include payloads, keys, sensitive headers, or tenant identif
 metrics labels, traces, or error messages. Apply access controls and retention limits to plugin
 diagnostics.
 
-The process adapter runs a separately built executable under Core's process-plugin boundary. Trust
-the binary, configuration, and deployment source; constrain executable paths and permissions; and
-use Core's supported process isolation and lifecycle controls. Protobuf typing does not authenticate
-an arbitrary remote service and this adapter is not a general-purpose network client.
+The process adapter invokes an implementation through a host-provided `ProcessInvoker`. Trust the
+binary, configuration, and deployment source; constrain executable paths and permissions; and use
+the host's process isolation and lifecycle controls. Protobuf typing does not authenticate an
+arbitrary remote service and this adapter is not a general-purpose network client.
 
 ## Delivery and side effects
 
