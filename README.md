@@ -5,7 +5,8 @@ contracts for Orbit applications. It is a Python package for Python 3.11–3.14 
 dependencies.
 
 ```bash
-python -m pip install orbit-streams
+# Run from the Orbit workspace root after checking out this repository.
+python -m pip install -e ./orbit-streams
 ```
 
 ## Processing contract
