@@ -88,6 +88,8 @@ def test_record_and_batch_limits_are_enforced() -> None:
         StreamBatch((record("large", b"x" * (256 * 1024)),) * 4, max_bytes=1024)
     with pytest.raises(ValueError, match="header"):
         StreamRecord("a", b"", 0, headers={"Bad": "value"})
+    with pytest.raises(ValueError, match="valid UTF-8"):
+        StreamRecord("a", b"", 0, headers={"tenant": "\ud800"})
 
 
 @pytest.mark.asyncio

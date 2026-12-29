@@ -207,9 +207,13 @@ def _freeze_headers(value: object) -> Mapping[str, str]:
             raise ValueError("record exceeds the 16 header limit.")
         if not isinstance(name, str) or _HEADER_NAME.fullmatch(name) is None:
             raise ValueError("header names must be bounded lowercase ASCII identifiers.")
+        try:
+            encoded_content = content.encode("utf-8") if isinstance(content, str) else b""
+        except UnicodeEncodeError:
+            raise ValueError("header values must be valid UTF-8 text.") from None
         if (
             not isinstance(content, str)
-            or len(content.encode("utf-8")) > 256
+            or len(encoded_content) > 256
             or any(ord(char) < 32 or ord(char) == 127 for char in content)
         ):
             raise ValueError("header values must be bounded text without control characters.")
