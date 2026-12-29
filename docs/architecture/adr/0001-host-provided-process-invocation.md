@@ -6,10 +6,9 @@
 ## Context
 
 `orbit-streams` provides an optional Protobuf adapter for calling a separately hosted stream
-processor. The package declared `orbit-core[process-plugins]` and documented Core's `ProcessPlugin`
-as the host, but that extra and importable API are not present in the supported Core package. The
-adapter itself only requires Protobuf messages and an async operation that routes a method into a
-mutable response message.
+processor. Earlier setup instructions treated the optional extra as if it also supplied process
+supervision. The adapter itself requires Protobuf messages and an async operation that routes a
+method into a mutable response message; process startup and supervision belong to its caller.
 
 ## Decision
 
@@ -21,8 +20,8 @@ host process.
 
 ## Alternatives considered
 
-- Keep the Core dependency and optional integration test: rejected because installation requests an
-  unavailable extra and the test is skipped when the missing API cannot be imported.
+- Make process supervision a dependency of this package: rejected because supervision is outside
+  the stream transformation contract and would add an unrelated runtime dependency.
 - Add a process host implementation to this package: rejected because process supervision belongs
   to a host runtime, not a stream transformation capability.
 - Keep the host dependency implicit: rejected because it leaves application setup and lifecycle
@@ -30,10 +29,9 @@ host process.
 
 ## Consequences
 
-Applications can install and type-check the stream adapter without depending on a nonexistent Core
-extra. Existing callers that pass an object with the documented `invoke` signature remain
-compatible. Callers that relied on `orbit-streams[process]` to install a Core process host must
-install a host implementation separately; Core host support is not implied by this protocol.
+Applications can install and type-check the stream adapter without coupling it to a process
+supervisor. Existing callers that pass an object with the documented `invoke` signature remain
+compatible. Applications supply a host implementation and verify its protocol compatibility.
 
 ## Evidence
 

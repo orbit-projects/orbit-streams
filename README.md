@@ -4,10 +4,8 @@
 contracts for Orbit applications. It is a Python package for Python 3.11–3.14 and has no runtime
 dependencies.
 
-```bash
-# Run from the Orbit workspace root after checking out this repository.
-python -m pip install -e ./orbit-streams
-```
+Install `orbit-streams` from the package source configured for your environment. The optional
+`process` extra adds Protobuf support for the typed process adapter.
 
 ## Processing contract
 
@@ -55,8 +53,8 @@ pipeline = StreamPipeline([processor])
 
 The invoker routes `/orbit.streams.v1.BatchProcessor/Process` using the Protobuf messages installed
 by this extra. The host owns executable configuration and lifecycle; the adapter translates bounded
-`StreamRecord` batches and applies a request deadline. `ProcessInvoker` is a host contract and does
-not imply that `orbit-core` currently provides a process host.
+`StreamRecord` batches and applies a request deadline. `ProcessInvoker` defines the host boundary;
+applications supply an implementation that owns process startup and lifecycle.
 
 ## Documentation
 
